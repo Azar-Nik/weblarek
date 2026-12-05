@@ -6,6 +6,7 @@ export interface IApi {
 }
 
 export type TPayment = 'card' | 'cash';
+export type TPaymentState = TPayment | '';
 
 export interface IProduct {
     id: string;
@@ -21,6 +22,10 @@ export interface IBuyer {
     email: string;
     phone: string;
     address: string;
+}
+
+export interface IBuyerState extends Omit<IBuyer, 'payment'> {
+    payment: TPaymentState;
 }
 
 export interface IProductList {

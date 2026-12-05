@@ -1,8 +1,8 @@
-import { IBuyer, TPayment, TValidationErrors } from '../../types';
+import { IBuyer, IBuyerState, TPayment, TPaymentState, TValidationErrors } from '../../types';
 import { IEvents } from '../base/Events';
 
 export class Buyer {
-    private payment: TPayment | '' = '';
+    private payment: TPaymentState = '';
     private address: string = '';
     private phone: string = '';
     private email: string = '';
@@ -29,9 +29,19 @@ export class Buyer {
         this.events.emit('buyer:changed');
     }
 
-    getData(): IBuyer {
+    getData(): IBuyerState {
         return {
-            payment: this.payment as TPayment,
+            payment: this.payment,
+            address: this.address,
+            phone: this.phone,
+            email: this.email
+        };
+    }
+
+    getOrderData(): IBuyer | null {
+        if (!this.payment) return null;
+        return {
+            payment: this.payment,
             address: this.address,
             phone: this.phone,
             email: this.email
@@ -46,8 +56,8 @@ export class Buyer {
         this.events.emit('buyer:changed');
     }
 
-    validate(): TValidationErrors<IBuyer> {
-        const errors: TValidationErrors<IBuyer> = {};
+    validate(): TValidationErrors<IBuyerState> {
+        const errors: TValidationErrors<IBuyerState> = {};
 
         if (!this.payment) {
             errors.payment = 'Необходимо выбрать вид оплаты';

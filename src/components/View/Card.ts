@@ -1,53 +1,38 @@
 import { Component } from '../base/Component';
-import { IEvents } from '../base/Events';
-import { IProduct } from '../../types';
 import { ensureElement } from '../../utils/utils';
-import { categoryMap, CDN_URL } from '../../utils/constants';
+import { categoryMap } from '../../utils/constants';
 
-export abstract class Card extends Component<object> {
-    protected _title: HTMLElement;
-    protected _price: HTMLElement;
-    protected _image: HTMLImageElement | null;
-    protected _category: HTMLElement | null;
+export interface ICardData {
+    title: string;
+    price: number | null;
+}
 
-    constructor(container: HTMLElement, protected events: IEvents) {
+export abstract class Card<T extends ICardData = ICardData> extends Component<T> {
+    protected titleElement: HTMLElement;
+    protected priceElement: HTMLElement;
+
+    protected constructor(container: HTMLElement) {
         super(container);
 
-        this._title = ensureElement<HTMLElement>('.card__title', this.container);
-        this._price = ensureElement<HTMLElement>('.card__price', this.container);
-        this._image = this.container.querySelector<HTMLImageElement>('.card__image');
-        this._category = this.container.querySelector<HTMLElement>('.card__category');
+        this.titleElement = ensureElement<HTMLElement>('.card__title', this.container);
+        this.priceElement = ensureElement<HTMLElement>('.card__price', this.container);
     }
 
-    setData(data: IProduct): void {
-        this.container.dataset.id = data.id;
-        this.container.dataset.priceNull = String(data.price === null);
-        this._title.textContent = data.title;
-
-        if (this._image) {
-            this.setImage(this._image, CDN_URL + data.image, data.title);
-        }
-
-        if (data.price === null) {
-            this._price.textContent = 'Бесценно';
-        } else {
-            this._price.textContent = `${data.price} синапсов`;
-        }
-
-        if (this._category) {
-            this.setCategory(data.category);
-        }
+    set title(value: string) {
+        this.titleElement.textContent = value;
     }
 
-    protected setCategory(category: string): void {
-        if (!this._category) return;
+    set price(value: number | null) {
+        this.priceElement.textContent = value === null ? 'Бесценно' : `${value} синапсов`;
+    }
+}
 
-        this._category.classList.remove(...Object.values(categoryMap));
-        this._category.textContent = category;
+export function applyCategory(element: HTMLElement, category: string): void {
+    element.classList.remove(...Object.values(categoryMap));
+    element.textContent = category;
 
-        const modifier = categoryMap[category as keyof typeof categoryMap];
-        if (modifier) {
-            this._category.classList.add(modifier);
-        }
+    const modifier = categoryMap[category as keyof typeof categoryMap];
+    if (modifier) {
+        element.classList.add(modifier);
     }
 }

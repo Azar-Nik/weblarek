@@ -1,26 +1,24 @@
-import { Card } from './Card';
-import { IEvents } from '../base/Events';
+import { Card, ICardData } from './Card';
 import { ensureElement } from '../../utils/utils';
 
-export class BasketCard extends Card {
-    protected _index: HTMLElement;
-    protected _deleteButton: HTMLButtonElement;
+export interface IBasketCardData extends ICardData {
+    index: number;
+}
 
-    constructor(container: HTMLElement, events: IEvents) {
-        super(container, events);
+export class BasketCard extends Card<IBasketCardData> {
+    protected _index: HTMLElement;
+    protected deleteButton: HTMLButtonElement;
+
+    constructor(container: HTMLElement, onDelete: () => void) {
+        super(container);
 
         this._index = ensureElement<HTMLElement>('.basket__item-index', this.container);
-        this._deleteButton = ensureElement<HTMLButtonElement>('.basket__item-delete', this.container);
+        this.deleteButton = ensureElement<HTMLButtonElement>('.basket__item-delete', this.container);
 
-        this._deleteButton.addEventListener('click', () => {
-            const id = this.container.dataset.id;
-            if (id) {
-                this.events.emit('basket:remove', { id });
-            }
-        });
+        this.deleteButton.addEventListener('click', onDelete);
     }
 
-    setIndex(index: number): void {
-        this._index.textContent = String(index);
+    set index(value: number) {
+        this._index.textContent = String(value);
     }
 }

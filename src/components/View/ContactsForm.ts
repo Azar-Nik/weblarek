@@ -1,24 +1,21 @@
-import { Form } from './Form';
+import { Form, IFormData } from './Form';
 import { IEvents } from '../base/Events';
-import { IBuyer } from '../../types';
 
-export class ContactsForm extends Form<IBuyer> {
+export interface IContactsFormData extends IFormData {
+    email: string;
+    phone: string;
+}
+
+export class ContactsForm extends Form<IContactsFormData> {
     constructor(container: HTMLElement, events: IEvents) {
         super(container, events);
     }
 
-    setEmail(email: string): void {
-        this._inputs.email.value = email;
+    set email(value: string) {
+        this.inputs.email.value = value;
     }
 
-    setPhone(phone: string): void {
-        this._inputs.phone.value = phone;
-    }
-
-    protected handleSubmit(): void {
-        const email = this._inputs.email.value;
-        const phone = this._inputs.phone.value;
-
-        this.events.emit('contacts:submit', { email, phone });
+    set phone(value: string) {
+        this.inputs.phone.value = value;
     }
 }

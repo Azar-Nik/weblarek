@@ -1,41 +1,36 @@
-import { Form } from './Form';
+import { Form, IFormData } from './Form';
 import { IEvents } from '../base/Events';
-import { IBuyer, TPayment } from '../../types';
+import { TPaymentState } from '../../types';
 
-export class OrderForm extends Form<IBuyer> {
-    protected _paymentButtons: HTMLButtonElement[];
+export interface IOrderFormData extends IFormData {
+    payment: TPaymentState;
+    address: string;
+}
+
+export class OrderForm extends Form<IOrderFormData> {
+    protected paymentButtons: HTMLButtonElement[];
 
     constructor(container: HTMLElement, events: IEvents) {
         super(container, events);
 
-        this._paymentButtons = Array.from(
+        this.paymentButtons = Array.from(
             this.container.querySelectorAll<HTMLButtonElement>('.order__buttons .button')
         );
 
-        this._paymentButtons.forEach((button) => {
+        this.paymentButtons.forEach((button) => {
             button.addEventListener('click', () => {
-                const payment = button.name as TPayment;
-                this.setPayment(payment);
-                this.events.emit('order:payment-select', { payment });
+                this.events.emit('order:payment-select', { payment: button.name });
             });
         });
     }
 
-    setPayment(payment: TPayment | ''): void {
-        this.container.dataset.payment = payment;
-        this._paymentButtons.forEach((button) => {
-            button.classList.toggle('button_alt-active', button.name === payment);
+    set payment(value: TPaymentState) {
+        this.paymentButtons.forEach((button) => {
+            button.classList.toggle('button_alt-active', button.name === value);
         });
     }
 
-    setAddress(address: string): void {
-        this._inputs.address.value = address;
-    }
-
-    protected handleSubmit(): void {
-        const payment = this.container.dataset.payment as TPayment;
-        const address = this._inputs.address.value;
-
-        this.events.emit('order:submit', { payment, address });
+    set address(value: string) {
+        this.inputs.address.value = value;
     }
 }
