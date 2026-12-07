@@ -1,7 +1,7 @@
 import { Form, IFormData } from './Form';
 import { IEvents } from '../base/Events';
 
-export interface IContactsFormData extends IFormData {
+interface IContactsFormData extends IFormData {
     email: string;
     phone: string;
 }

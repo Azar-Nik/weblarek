@@ -47,25 +47,18 @@ header.render({ basketCount: 0 });
 
 const renderBasket = () => {
     const items = basket.getItems();
-    let cards: HTMLElement[];
 
-    if (items.length === 0) {
-        const empty = document.createElement('p');
-        empty.textContent = 'Корзина пуста';
-        cards = [empty];
-    } else {
-        cards = items.map((item, index) => {
-            const card = new BasketCard(cloneTemplate('#card-basket'), () => {
-                events.emit('basket:remove', { product: item });
-            });
-
-            return card.render({
-                title: item.title,
-                price: item.price,
-                index: index + 1
-            });
+    const cards = items.map((item, index) => {
+        const card = new BasketCard(cloneTemplate('#card-basket'), () => {
+            events.emit('basket:remove', { product: item });
         });
-    }
+
+        return card.render({
+            title: item.title,
+            price: item.price,
+            index: index + 1
+        });
+    });
 
     basketView.render({
         items: cards,
@@ -107,7 +100,7 @@ events.on('catalog:changed', () => {
         return card.render({
             title: item.title,
             price: item.price,
-            image: item.image,
+            image: { src: item.image, alt: item.title },
             category: item.category
         });
     });
@@ -131,7 +124,7 @@ events.on('catalog:selected-changed', () => {
     previewCard.render({
         title: item.title,
         price: item.price,
-        image: item.image,
+        image: { src: item.image, alt: item.title },
         category: item.category,
         description: item.description,
         buttonText,

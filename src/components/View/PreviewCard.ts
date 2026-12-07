@@ -1,8 +1,9 @@
 import { Card, ICardData, applyCategory } from './Card';
 import { ensureElement } from '../../utils/utils';
+import { IImageData } from '../../types';
 
-export interface IPreviewCardData extends ICardData {
-    image: string;
+interface IPreviewCardData extends ICardData {
+    image: IImageData;
     category: string;
     description: string;
     buttonText: string;
@@ -26,8 +27,8 @@ export class PreviewCard extends Card<IPreviewCardData> {
         this.button.addEventListener('click', onAction);
     }
 
-    set image(value: string) {
-        this.setImage(this._image, value, this.titleElement.textContent ?? '');
+    set image(value: IImageData) {
+        this.setImage(this._image, value.src, value.alt);
     }
 
     set category(value: string) {

@@ -182,6 +182,17 @@ interface IProduct {
 - `category`: категория товара.
 - `price`: цена товара. Может быть `null`, если товар недоступен для покупки. Такой товар нельзя добавить в корзину, и в расчёте стоимости он не участвует.
 
+### Интерфейс `IImageData`: изображение карточки
+
+```ts
+interface IImageData {
+  src: string;
+  alt: string;
+}
+```
+
+Описывает данные изображения, которые View-компонент получает через `render`. Презентер передаёт готовый `src` и `alt`, представление не извлекает альтернативный текст из собственной разметки.
+
 ### Интерфейс `IBuyer`: покупатель
 
 ```ts
@@ -485,14 +496,14 @@ interface ICardData {
 
 #### Методы
 
-- `set image(value: string)` — устанавливает изображение по готовому URL.
+- `set image(value: IImageData)` — устанавливает изображение с готовыми `src` и `alt`.
 - `set category(value: string)` — устанавливает категорию и CSS-модификатор из `categoryMap`.
 
 #### Данные для `render`
 
 ```ts
 interface ICatalogCardData extends ICardData {
-  image: string;
+  image: IImageData;
   category: string;
 }
 ```
@@ -520,7 +531,7 @@ interface ICatalogCardData extends ICardData {
 
 #### Методы
 
-- `set image(value: string)` — устанавливает изображение.
+- `set image(value: IImageData)` — устанавливает изображение с готовыми `src` и `alt`.
 - `set category(value: string)` — устанавливает категорию и модификатор.
 - `set description(value: string)` — устанавливает описание.
 - `set buttonText(value: string)` — устанавливает текст кнопки.
@@ -530,7 +541,7 @@ interface ICatalogCardData extends ICardData {
 
 ```ts
 interface IPreviewCardData extends ICardData {
-  image: string;
+  image: IImageData;
   category: string;
   description: string;
   buttonText: string;
@@ -596,7 +607,7 @@ interface IBasketCardData extends ICardData {
 
 #### Обработка отправки
 
-В конструкторе на форму навешивается один обработчик `submit`. При отправке он проверяет `submitButton.disabled`. Если кнопка заблокирована, событие не эмитится. Если активна — эмитится `${formName}:submit` по атрибуту `name` формы из разметки.
+В конструкторе на форму навешивается один обработчик `submit`. При отправке он вызывает `event.preventDefault()` и эмитит `${formName}:submit` по атрибуту `name` формы из разметки. Никаких проверок состояния кнопки или данных внутри формы нет. Доступность кнопки определяется в Презентере и передаётся через `submitDisabled`. Если кнопка заблокирована, браузер не инициирует обычную отправку формы пользователем.
 
 #### Данные для `render`
 
@@ -690,9 +701,9 @@ interface IContactsFormData extends IFormData {
 
 #### Методы
 
-- `set items(value: HTMLElement[])` — заменяет список товаров переданным массивом готовых DOM-элементов карточек. Для пустой корзины Презентер передаёт один элемент с текстом «Корзина пуста».
+- `set items(value: HTMLElement[])` — заменяет список товаров переданным массивом готовых DOM-элементов карточек. Для пустой корзины Презентер передаёт пустой массив. Надпись «Корзина пуста» показывается стилями стартера через `.basket__list:not(:has(> *))::before`, Презентер разметку пустой корзины не создаёт.
 - `set total(value: number)` — обновляет общую сумму заказа.
-- `set submitDisabled(value: boolean)` — устанавливает состояние кнопки оформления. Значение вычисляется в Презентере.
+- `set submitDisabled(value: boolean)` — устанавливает состояние кнопки оформления. Значение вычисляется в Презентере по количеству товаров.
 
 #### Данные для `render`
 
@@ -770,7 +781,8 @@ interface IBasketViewData {
 - не генерирует события сам, только обрабатывает их;
 - вызывает методы моделей при действиях пользователя;
 - обновляет представления через `render({...})` только в ответ на события моделей или при открытии модального окна;
-- принимает решения о тексте и доступности кнопок, о добавлении и удалении товара.
+- принимает решения о тексте и доступности кнопок, о добавлении и удалении товара;
+- передаёт в карточки готовые данные изображения `{ src, alt }`.
 
 ### Начальное состояние
 
@@ -781,14 +793,14 @@ renderBasket();
 buyer.clear();
 ```
 
-`renderBasket()` заполняет `basketView` состоянием пустой корзины. `buyer.clear()` эмитит `buyer:changed`, и `renderForms` проставляет обеим формам начальные значения и ошибки. После этого при `basket:open` и `basket:checkout` повторный пересчёт не нужен, Презентер только показывает готовую разметку.
+`renderBasket()` заполняет `basketView` состоянием пустой корзины: пустой массив карточек, нулевая сумма, `submitDisabled: true`. Надпись «Корзина пуста» показывают стили стартера. `buyer.clear()` эмитит `buyer:changed`, и `renderForms` проставляет обеим формам начальные значения и ошибки. После этого при `basket:open` и `basket:checkout` повторный пересчёт не нужен, Презентер только показывает готовую разметку.
 
 ### Обработка событий
 
 | Событие | Что делает Презентер |
 |---|---|
-| `catalog:changed` | Берёт `catalog.getItems()`, создаёт для каждого товара `CatalogCard` с обработчиком, замыкающим товар, и вызывает `card.render({...})`. Собирает массив DOM-элементов и передаёт в `gallery.render({ items })` |
-| `catalog:selected-changed` | Берёт `catalog.getSelected()`, вычисляет `buttonText` и `buttonDisabled` по цене товара и состоянию корзины, вызывает `previewCard.render({...})`, открывает модальное окно |
+| `catalog:changed` | Берёт `catalog.getItems()`, создаёт для каждого товара `CatalogCard` с обработчиком, замыкающим товар. В `card.render({...})` передаёт `image: { src: item.image, alt: item.title }`. Собирает массив DOM-элементов и передаёт в `gallery.render({ items })` |
+| `catalog:selected-changed` | Берёт `catalog.getSelected()`, вычисляет `buttonText` и `buttonDisabled` по цене товара и состоянию корзины. В `previewCard.render({...})` передаёт `image: { src: item.image, alt: item.title }`, открывает модальное окно |
 | `basket:changed` | Обновляет `header.render({ basketCount })` и перерисовывает `basketView` через `renderBasket` |
 | `buyer:changed` | Вычисляет строки ошибок и `submitDisabled` для обеих форм, вызывает `orderForm.render({...})` и `contactsForm.render({...})` |
 | `product:select` | Принимает `{ product }`, вызывает `catalog.setSelected(product)` |
@@ -811,4 +823,4 @@ buyer.clear();
 
 После вызова метода модели Презентер не вызывает `render` напрямую. Модель сама эмитит событие, и Презентер обновляет представление в его обработчике.
 
-Повторная валидация после сабмита не выполняется. Доступностью кнопок управляет результат `buyer.validate()` при `buyer:changed`. Если данные невалидны, кнопка заблокирована и `submit` не эмитится.
+Повторная валидация после сабмита не выполняется. Доступностью кнопок управляет результат `buyer.validate()` при `buyer:changed`. Если данные невалидны, кнопка заблокирована и не инициирует отправку формы.

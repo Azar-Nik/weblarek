@@ -1,6 +1,3 @@
-// Закрывает: пункты 6, 12, 13, 14, 15.
-// Дополнительно: не эмитит submit, если кнопка заблокирована моделью
-
 import { Component } from '../base/Component';
 import { IEvents } from '../base/Events';
 import { ensureElement } from '../../utils/utils';
@@ -32,8 +29,6 @@ export abstract class Form<T extends IFormData = IFormData> extends Component<T>
 
         this.container.addEventListener('submit', (event) => {
             event.preventDefault();
-
-            if (this.submitButton.disabled) return;
 
             const formName = this.container.getAttribute('name');
             if (formName) {

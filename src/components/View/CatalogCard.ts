@@ -1,8 +1,9 @@
 import { Card, ICardData, applyCategory } from './Card';
 import { ensureElement } from '../../utils/utils';
+import { IImageData } from '../../types';
 
-export interface ICatalogCardData extends ICardData {
-    image: string;
+interface ICatalogCardData extends ICardData {
+    image: IImageData;
     category: string;
 }
 
@@ -19,8 +20,8 @@ export class CatalogCard extends Card<ICatalogCardData> {
         this.container.addEventListener('click', onSelect);
     }
 
-    set image(value: string) {
-        this.setImage(this._image, value, this.titleElement.textContent ?? '');
+    set image(value: IImageData) {
+        this.setImage(this._image, value.src, value.alt);
     }
 
     set category(value: string) {

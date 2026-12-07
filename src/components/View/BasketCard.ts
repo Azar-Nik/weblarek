@@ -1,7 +1,7 @@
 import { Card, ICardData } from './Card';
 import { ensureElement } from '../../utils/utils';
 
-export interface IBasketCardData extends ICardData {
+interface IBasketCardData extends ICardData {
     index: number;
 }
 

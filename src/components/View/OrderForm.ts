@@ -2,7 +2,7 @@ import { Form, IFormData } from './Form';
 import { IEvents } from '../base/Events';
 import { TPaymentState } from '../../types';
 
-export interface IOrderFormData extends IFormData {
+interface IOrderFormData extends IFormData {
     payment: TPaymentState;
     address: string;
 }

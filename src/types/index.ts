@@ -44,3 +44,8 @@ export interface IOrderResult {
 }
 
 export type TValidationErrors<T> = Partial<Record<keyof T, string>>;
+
+export interface IImageData {
+    src: string;
+    alt: string;
+}
